@@ -1,0 +1,34 @@
+[package]
+name = "configura"
+version.workspace = true
+description = "Configuration file logic for any Rust project"
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+dirs.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+# formats
+serde_json = { workspace = true, optional = true }
+serde_norway = { workspace = true, optional = true }
+toml = { workspace = true, optional = true }
+
+[dev-dependencies]
+divan = "0.1.21"
+tempfile = "3.27.0"
+
+[features]
+default = []
+full = ["json"]
+
+# formats
+json = ["dep:serde_json"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[package.metadata.playground]
+features = ["full"]

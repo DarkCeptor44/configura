@@ -17,6 +17,10 @@ pub enum Error {
     #[error("could not load config from primary or mirror path")]
     LoadFailure,
 
+    /// No home directory was found
+    #[error("no home directory")]
+    NoHomeDir,
+
     /// Temporary file persistence error
     #[error("persistence error: {0}")]
     Persistence(#[from] tempfile::PersistError),

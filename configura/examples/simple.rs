@@ -23,7 +23,7 @@ enum Language {
 
 fn main() {
     let temp_dir = tempdir().unwrap();
-    let mut config: ConfigWrapper<Data, JsonFormat> = ConfigWrapper::new(temp_dir.path());
+    let mut config: ConfigWrapper<Data, JsonFormat> = ConfigWrapper::new(temp_dir.path()).unwrap();
     config.load().unwrap();
 
     // config initializes with its default so change something and save it

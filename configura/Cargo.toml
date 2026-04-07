@@ -17,6 +17,7 @@ repository = "https://github.com/DarkCeptor44/configura"
 homepage = "https://github.com/DarkCeptor44/configura"
 
 [dependencies]
+dirs.workspace = true
 serde.workspace = true
 tempfile.workspace = true
 thiserror.workspace = true

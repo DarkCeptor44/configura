@@ -11,6 +11,7 @@ license = "MPL-2.0"
 
 [workspace.dependencies]
 # lib
+dirs = "6.0.0"
 divan = "0.1.21"
 pastey = "0.2.1"
 serde = "1.0.228"

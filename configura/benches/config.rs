@@ -35,7 +35,7 @@ macro_rules! bench_format {
                     let temp_dir = tempdir().unwrap();
 
                     b.with_inputs(|| {
-                        let config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
+                        let config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
 
                         config.save().unwrap();
                         config
@@ -51,7 +51,7 @@ macro_rules! bench_format {
                     let temp_dir = tempdir().unwrap();
 
                     b.with_inputs(|| {
-                        let config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
+                        let config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
 
                         config
                     })
@@ -67,7 +67,7 @@ macro_rules! bench_format {
                     let temp_dir_mirror = tempdir().unwrap();
 
                     b.with_inputs(|| {
-                        let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
+                        let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
 
                         config.set_mirror(temp_dir_mirror.path());
                         config.save().unwrap();
@@ -85,7 +85,7 @@ macro_rules! bench_format {
                     let temp_dir_mirror = tempdir().unwrap();
 
                     b.with_inputs(|| {
-                        let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
+                        let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
 
                         config.set_mirror(temp_dir_mirror.path());
                         config

@@ -2,16 +2,21 @@
 // Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-//! # Serialization formats
+//! # Serialization Formats
 //!
-//! Configura supports the following formats out of the box:
+//! Configura supports the following formats out-of-the-box (none are enabled by default):
 //!
-//! * JSON ([`JsonFormat`]) (gated by the `json` feature)
-//! * Postcard ([`PostcardFormat`]) (gated by the `postcard` feature)
-//! * TOML ([`TomlFormat`]) (gated by the `toml` feature)
-//! * YAML ([`YamlFormat`]) (gated by the `yaml` feature)
+//! | Format | Feature | Extension |
+//! | --- | --- | --- |
+//! | JSON ([`JsonFormat`]) | `json` | `.json` |
+//! | Postcard ([`PostcardFormat`]) | `postcard` | `.bin` |
+//! | TOML ([`TomlFormat`]) | `toml` | `.toml` |
+//! | YAML ([`YamlFormat`]) | `yaml` | `.yml` |
+//! | All of the above | `full` |  |
 //!
-//! But it's very easy to implement one yourself:
+//! ## Implement Your Own
+//!
+//! It's very easy to implement one yourself:
 //!
 //! ```rust,no_run
 //! use configura::Format;

@@ -6,7 +6,7 @@ use crate::Format;
 
 /// Default formatter implementation for Postcard, uses [postcard].
 ///
-/// Although it's lightweight and faster than anything else, you probably don't want a configuration file in a binary format
+/// Although it's lightweight and faster than anything else, you probably don't want a binary format for your configuration file
 #[derive(Debug, Default)]
 pub struct PostcardFormat;
 

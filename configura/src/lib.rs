@@ -10,7 +10,7 @@ pub use crate::error::Error;
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{File, copy, create_dir_all},
-    io::{Read, Write},
+    io::{ErrorKind, Read, Write},
     ops::{Deref, DerefMut},
     path::{Path, PathBuf},
 };
@@ -159,29 +159,43 @@ where
     /// Returns an error if the file does not exist
     pub fn load(&mut self) -> Result<(), Error> {
         let primary_path = self.path.join(&self.filename);
-
         let mut loaded_from_mirror = false;
-        let mut file = File::open(&primary_path).or_else(|_| {
-            self.mirror_path()
-                .map(|m| m.join(&self.filename))
-                .and_then(|p| {
-                    let f = File::open(p).ok();
-                    if f.is_some() {
-                        loaded_from_mirror = true;
-                    }
-                    f
-                })
-                .ok_or(Error::LoadFailure)
-        })?;
+
+        let open_result = File::open(&primary_path).or_else(|e| {
+            if e.kind() == ErrorKind::NotFound {
+                self.mirror_path()
+                    .map(|m| m.join(&self.filename))
+                    .and_then(|p| {
+                        let f = File::open(p).ok();
+                        if f.is_some() {
+                            loaded_from_mirror = true;
+                        }
+                        f
+                    })
+                    .ok_or(e)
+            } else {
+                Err(e)
+            }
+        });
+
+        let mut file = match open_result {
+            Ok(f) => f,
+            Err(e) if e.kind() == ErrorKind::NotFound => {
+                if self.heal {
+                    let _ = self.save();
+                    return Ok(());
+                }
+                return Err(Error::LoadFailure);
+            }
+            Err(e) => return Err(e.into()),
+        };
 
         file.lock_shared()?;
-
         let mut bytes = Vec::new();
         file.read_to_end(&mut bytes)?;
         drop(file);
 
-        let data: T = self.formatter.deserialize(&bytes)?;
-        self.data = data;
+        self.data = self.formatter.deserialize(&bytes)?;
 
         if self.heal && loaded_from_mirror {
             let _ = self.save();

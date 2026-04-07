@@ -51,6 +51,7 @@ macro_rules! test_configwrapper {
 
                 let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
                 config.set_mirror(temp_dir_mirror.path());
+                config.load().unwrap();
 
                 config.name = "John Doe".to_string();
                 config.age = 31;

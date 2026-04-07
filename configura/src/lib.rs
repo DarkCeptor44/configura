@@ -9,9 +9,12 @@ pub mod format;
 pub use crate::error::Error;
 use serde::{Deserialize, Serialize};
 use std::{
+    fs::{File, copy, create_dir_all},
+    io::{Read, Write},
     ops::{Deref, DerefMut},
     path::{Path, PathBuf},
 };
+use tempfile::NamedTempFile;
 
 /// Represents the configuration data
 ///
@@ -69,9 +72,11 @@ pub struct ConfigWrapper<T, F> {
     pub data: T,
 
     path: PathBuf,
+    filename: String,
     mirror: Option<PathBuf>,
     formatter: F,
     pretty: bool,
+    heal: bool,
 }
 
 impl<T, F> ConfigWrapper<T, F>
@@ -95,9 +100,11 @@ where
         Self {
             data: T::default(),
             path: path.into(),
+            filename: format!("{}.{}", T::file_name(), F::EXTENSION),
             mirror: None,
             formatter: F::default(),
             pretty: false,
+            heal: true,
         }
     }
 
@@ -133,6 +140,16 @@ where
         self.pretty = pretty;
     }
 
+    /// Sets whether or not to automatically save to the primary file
+    /// if the primary is not found but mirror is, saves with the mirror data
+    ///
+    /// ## Arguments
+    ///
+    /// * `self_heal` - Whether or not to automatically save to the primary file
+    pub fn set_self_healing(&mut self, self_heal: bool) {
+        self.heal = self_heal;
+    }
+
     // END OF BUILDERS
 
     /// Loads the configuration data from file
@@ -140,24 +157,35 @@ where
     /// ## Errors
     ///
     /// Returns an error if the file does not exist
-    pub fn load(&mut self) -> Result<(), Error>
-    where
-        T: 'static,
-    {
-        let name = format!("{}.{}", T::file_name(), F::EXTENSION);
-        let primary = self.path().join(&name);
+    pub fn load(&mut self) -> Result<(), Error> {
+        let primary_path = self.path.join(&self.filename);
 
-        let bytes = if primary.is_file() {
-            std::fs::read(&primary)?
-        } else if let Some(mirror_dir) = self.mirror_path() {
-            let mirror_path = mirror_dir.join(&name);
-            std::fs::read(mirror_path)?
-        } else {
-            return Err(Error::LoadFailure);
-        };
+        let mut loaded_from_mirror = false;
+        let mut file = File::open(&primary_path).or_else(|_| {
+            self.mirror_path()
+                .map(|m| m.join(&self.filename))
+                .and_then(|p| {
+                    let f = File::open(p).ok();
+                    if f.is_some() {
+                        loaded_from_mirror = true;
+                    }
+                    f
+                })
+                .ok_or(Error::LoadFailure)
+        })?;
+
+        file.lock_shared()?;
+
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)?;
+        drop(file);
 
         let data: T = self.formatter.deserialize(&bytes)?;
         self.data = data;
+
+        if self.heal && loaded_from_mirror {
+            let _ = self.save();
+        }
 
         Ok(())
     }
@@ -186,13 +214,21 @@ where
     ///
     /// Returns an error if the file could not be saved
     pub fn save(&self) -> Result<(), Error> {
-        let name = format!("{}.{}", T::file_name(), F::EXTENSION);
+        let primary_path = self.path.join(&self.filename);
         let bytes = self.formatter.serialize(&self.data, self.pretty)?;
 
-        std::fs::write(self.path().join(&name), &bytes)?;
+        let dir = primary_path.parent().ok_or(Error::InvalidPath)?;
+        create_dir_all(dir)?;
+        let mut temp = NamedTempFile::new_in(dir)?;
+
+        temp.as_file().lock()?;
+        temp.write_all(&bytes)?;
+        temp.as_file().sync_all()?;
+        temp.persist(&primary_path)?;
 
         if let Some(mirror_dir) = self.mirror_path() {
-            std::fs::write(mirror_dir.join(&name), &bytes)?;
+            let mirror_path = mirror_dir.join(&self.filename);
+            let _ = copy(&primary_path, &mirror_path);
         }
 
         Ok(())

@@ -8,6 +8,7 @@ rust-version.workspace = true
 
 [dependencies]
 serde.workspace = true
+tempfile.workspace = true
 thiserror.workspace = true
 
 # formats
@@ -19,7 +20,6 @@ toml = { workspace = true, optional = true }
 [dev-dependencies]
 divan.workspace = true
 pastey.workspace = true
-tempfile.workspace = true
 
 [features]
 default = []

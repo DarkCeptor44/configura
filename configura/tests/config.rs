@@ -20,7 +20,7 @@ macro_rules! test_configwrapper {
         paste! {
             #[test]
             #[cfg(feature = $feature)]
-            fn [<test_configwrapper_ $name _works>]() {
+            fn [<test_configwrapper_ $name>]() {
                 use configura::format::$format;
 
                 let temp_dir = tempdir().unwrap();
@@ -43,7 +43,7 @@ macro_rules! test_configwrapper {
 
             #[test]
             #[cfg(feature = $feature)]
-            fn [<test_configwrapper_ $name _with_mirror_works>]() {
+            fn [<test_configwrapper_ $name _with_mirror>]() {
                 use configura::format::$format;
 
                 let temp_dir = tempdir().unwrap();
@@ -63,6 +63,43 @@ macro_rules! test_configwrapper {
 
                 assert_eq!(config.name, "John Doe");
                 assert_eq!(config.age, 31);
+
+                drop(temp_dir_mirror);
+
+                config.load().unwrap();
+
+                assert_eq!(config.name, "John Doe");
+                assert_eq!(config.age, 31);
+            }
+
+            #[test]
+            #[cfg(feature = $feature)]
+            fn [<test_configwrapper_ $name _with_mirror_and_no_self_healing>]() {
+                use configura::format::$format;
+                use configura::Error;
+
+                let temp_dir = tempdir().unwrap();
+                let temp_dir_mirror = tempdir().unwrap();
+
+                let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
+                config.set_self_healing(false);
+                config.set_mirror(temp_dir_mirror.path());
+
+                config.name = "John Doe".to_string();
+                config.age = 31;
+
+                config.save().unwrap();
+
+                drop(temp_dir);
+
+                config.load().unwrap();
+
+                assert_eq!(config.name, "John Doe");
+                assert_eq!(config.age, 31);
+
+                drop(temp_dir_mirror);
+
+                assert_eq!(config.load(), Err(Error::LoadFailure));
             }
         }
     };

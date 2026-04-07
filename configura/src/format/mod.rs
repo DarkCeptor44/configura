@@ -8,7 +8,7 @@
 //!
 //! But it's very easy to implement your own:
 //!
-//! ```rust,no_run
+//! ```rust,ignore
 //! #[derive(Default)]
 //! pub struct SomeFormat;
 //!

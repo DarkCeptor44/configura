@@ -29,6 +29,11 @@ json = ["dep:serde_json"]
 yaml = ["dep:serde_norway"]
 toml = ["dep:toml"]
 
+[[bench]]
+name = "config"
+harness = false
+required-features = ["json"]
+
 [package.metadata.docs.rs]
 all-features = true
 

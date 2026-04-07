@@ -2,14 +2,17 @@
 //!
 //! Configura supports the following formats out of the box:
 //!
-//! * JSON ([`JsonFormat`])
-//! * Postcard ([`PostcardFormat`])
-//! * TOML ([`TomlFormat`])
-//! * YAML ([`YamlFormat`])
+//! * JSON ([`JsonFormat`]) (gated by the `json` feature)
+//! * Postcard ([`PostcardFormat`]) (gated by the `postcard` feature)
+//! * TOML ([`TomlFormat`]) (gated by the `toml` feature)
+//! * YAML ([`YamlFormat`]) (gated by the `yaml` feature)
 //!
-//! But it's very easy to implement your own:
+//! But it's very easy to implement one yourself:
 //!
-//! ```rust,ignore
+//! ```rust,no_run
+//! use configura::Format;
+//! use serde::{Deserialize, Serialize};
+//!
 //! #[derive(Default)]
 //! pub struct SomeFormat;
 //!
@@ -20,23 +23,26 @@
 //!     where
 //!         T: serde::Serialize,
 //!     {
-//!         // data is a reference to the configuration data type
+//!         // data is a reference to the configuration data type.
 //!         // pretty is whether or not the wrapper wants the formatter to pretty-format,
 //!         // which is not available for every format, if the crate has a "_pretty" variant,
 //!         // then it probably supports it
 //!
-//!         format_crate::to_vec(data)
-//!             .map_err(|e| e.to_string()) // map the error to a string to return
+//!         // serialize the data to a Vec<u8> here
+//!         // and map the error to a string
+//!
+//!         unimplemented!()
 //!     }
 //!
 //!     fn deserialize<T>(&self, bytes: &[u8]) -> Result<T, String>
 //!     where
 //!         T: for<'de> serde::Deserialize<'de>,
 //!     {
-//!         // most formats have a "_from_slice" or "_from_bytes" method for this
+//!         // deserialize the byte-slice to the configuration data type (T) here,
+//!         // and map the error to a string.
+//!         // most crates have a "_from_slice" or "_from_bytes" method for this
 //!
-//!         format_crate::from_slice(bytes)
-//!             .map_err(|e| e.to_string())
+//!         unimplemented!()
 //!     }
 //! }
 //! ```

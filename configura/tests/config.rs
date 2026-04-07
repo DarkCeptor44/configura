@@ -16,7 +16,7 @@ impl ConfigData for Data {
 
 #[test]
 #[cfg(feature = "json")]
-fn test_configmanager_json_works() {
+fn test_configwrapper_json_works() {
     use configura::format::JsonFormat;
 
     let temp_dir = tempdir().unwrap();
@@ -39,7 +39,7 @@ fn test_configmanager_json_works() {
 
 #[test]
 #[cfg(feature = "yaml")]
-fn test_configmanager_yaml_works() {
+fn test_configwrapper_yaml_works() {
     use configura::format::YamlFormat;
 
     let temp_dir = tempdir().unwrap();
@@ -62,7 +62,7 @@ fn test_configmanager_yaml_works() {
 
 #[test]
 #[cfg(feature = "toml")]
-fn test_configmanager_toml_works() {
+fn test_configwrapper_toml_works() {
     use configura::format::TomlFormat;
 
     let temp_dir = tempdir().unwrap();

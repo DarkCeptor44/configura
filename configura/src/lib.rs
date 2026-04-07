@@ -108,14 +108,20 @@ where
     /// ## Arguments
     ///
     /// * `formatter` - The formatter to use
-    ///
-    /// ## Returns
-    ///
-    /// * `ConfigWrapper<T, F>`
-    #[must_use]
-    pub fn with_formatter(mut self, formatter: F) -> Self {
+    pub fn set_formatter(&mut self, formatter: F) {
         self.formatter = formatter;
-        self
+    }
+
+    /// Sets the path to the mirror directory
+    ///
+    /// ## Arguments
+    ///
+    /// * `path` - The path to the mirror directory
+    pub fn set_mirror<P>(&mut self, path: P)
+    where
+        P: Into<PathBuf>,
+    {
+        self.mirror = Some(path.into());
     }
 
     /// Sets whether or not to use pretty formatting
@@ -123,14 +129,8 @@ where
     /// ## Arguments
     ///
     /// * `pretty` - Whether or not to use pretty formatting
-    ///
-    /// ## Returns
-    ///
-    /// * `ConfigWrapper<T, F>`
-    #[must_use]
-    pub fn with_pretty(mut self, pretty: bool) -> Self {
+    pub fn set_pretty(&mut self, pretty: bool) {
         self.pretty = pretty;
-        self
     }
 
     // END OF BUILDERS

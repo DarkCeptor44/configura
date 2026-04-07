@@ -6,6 +6,15 @@ authors.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+keywords = ["config", "settings", "load", "save", "configuration"]
+categories = [
+    "development-tools",
+    "config",
+    "data-structures",
+    "database-implementations",
+]
+repository = "https://github.com/DarkCeptor44/configura"
+homepage = "https://github.com/DarkCeptor44/configura"
 
 [dependencies]
 serde.workspace = true

@@ -40,6 +40,30 @@ macro_rules! test_configwrapper {
                 assert_eq!(config2.name, "John Doe");
                 assert_eq!(config2.age, 31);
             }
+
+            #[test]
+            #[cfg(feature = $feature)]
+            fn [<test_configwrapper_ $name _with_mirror_works>]() {
+                use configura::format::$format;
+
+                let temp_dir = tempdir().unwrap();
+                let temp_dir_mirror = tempdir().unwrap();
+
+                let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
+                config.set_mirror(temp_dir_mirror.path());
+
+                config.name = "John Doe".to_string();
+                config.age = 31;
+
+                config.save().unwrap();
+
+                drop(temp_dir);
+
+                config.load().unwrap();
+
+                assert_eq!(config.name, "John Doe");
+                assert_eq!(config.age, 31);
+            }
         }
     };
 }

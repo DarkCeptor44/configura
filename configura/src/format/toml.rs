@@ -15,7 +15,7 @@ impl Format for TomlFormat {
         } else {
             toml::to_string(data)
         }
-        .map(|s| s.into_bytes())
+        .map(std::string::String::into_bytes)
         .map_err(|e| e.to_string())
     }
 

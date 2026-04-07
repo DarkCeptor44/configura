@@ -1,5 +1,6 @@
 use crate::Format;
 
+/// Default formatter implementation for YAML, uses [`serde_norway`]
 #[derive(Debug, Default)]
 pub struct YamlFormat;
 

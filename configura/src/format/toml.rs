@@ -1,5 +1,6 @@
 use crate::Format;
 
+/// Default formatter implementation for TOML, uses [toml]
 #[derive(Debug, Default)]
 pub struct TomlFormat;
 

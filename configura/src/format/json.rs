@@ -1,5 +1,6 @@
 use crate::Format;
 
+/// Default formatter implementation for JSON, uses [`serde_json`]
 #[derive(Debug, Default)]
 pub struct JsonFormat;
 

@@ -10,8 +10,11 @@ rust-version = "1.85"
 
 [workspace.dependencies]
 dirs = "6.0.0"
+divan = "0.1.21"
+pastey = "0.2.1"
 serde = "1.0.228"
 serde_json = "1.0.149"
 serde_norway = "0.9.42"
+tempfile = "3.27.0"
 thiserror = "2.0.18"
 toml = "1.1.1"

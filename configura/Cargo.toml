@@ -17,8 +17,9 @@ serde_norway = { workspace = true, optional = true }
 toml = { workspace = true, optional = true }
 
 [dev-dependencies]
-divan = "0.1.21"
-tempfile = "3.27.0"
+divan.workspace = true
+pastey.workspace = true
+tempfile.workspace = true
 
 [features]
 default = []

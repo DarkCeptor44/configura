@@ -1,4 +1,5 @@
 use configura::{ConfigData, ConfigWrapper};
+use pastey::paste;
 use serde::{Deserialize, Serialize};
 use tempfile::tempdir;
 
@@ -14,71 +15,35 @@ impl ConfigData for Data {
     }
 }
 
-#[test]
-#[cfg(feature = "json")]
-fn test_configwrapper_json_works() {
-    use configura::format::JsonFormat;
+macro_rules! test_configwrapper {
+    ($name:ident, $feature:literal, $format:ty) => {
+        paste! {
+            #[test]
+            #[cfg(feature = $feature)]
+            fn [<test_configwrapper_ $name _works>]() {
+                use configura::format::$format;
 
-    let temp_dir = tempdir().unwrap();
-    let mut config1: ConfigWrapper<Data, JsonFormat> = ConfigWrapper::new(temp_dir.path());
+                let temp_dir = tempdir().unwrap();
+                let mut config1: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
 
-    config1.name = "John Doe".to_string();
-    config1.age = 31;
-    config1.save().unwrap();
+                config1.name = "John Doe".to_string();
+                config1.age = 31;
+                config1.save().unwrap();
 
-    let mut config2: ConfigWrapper<Data, JsonFormat> = ConfigWrapper::new(temp_dir.path());
+                let mut config2: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
 
-    assert_eq!(config2.name, "");
-    assert_eq!(config2.age, 0);
+                assert_eq!(config2.name, "");
+                assert_eq!(config2.age, 0);
 
-    config2.load().unwrap();
+                config2.load().unwrap();
 
-    assert_eq!(config2.name, "John Doe");
-    assert_eq!(config2.age, 31);
+                assert_eq!(config2.name, "John Doe");
+                assert_eq!(config2.age, 31);
+            }
+        }
+    };
 }
 
-#[test]
-#[cfg(feature = "yaml")]
-fn test_configwrapper_yaml_works() {
-    use configura::format::YamlFormat;
-
-    let temp_dir = tempdir().unwrap();
-    let mut config1: ConfigWrapper<Data, YamlFormat> = ConfigWrapper::new(temp_dir.path());
-
-    config1.name = "John Doe".to_string();
-    config1.age = 31;
-    config1.save().unwrap();
-
-    let mut config2: ConfigWrapper<Data, YamlFormat> = ConfigWrapper::new(temp_dir.path());
-
-    assert_eq!(config2.name, "");
-    assert_eq!(config2.age, 0);
-
-    config2.load().unwrap();
-
-    assert_eq!(config2.name, "John Doe");
-    assert_eq!(config2.age, 31);
-}
-
-#[test]
-#[cfg(feature = "toml")]
-fn test_configwrapper_toml_works() {
-    use configura::format::TomlFormat;
-
-    let temp_dir = tempdir().unwrap();
-    let mut config1: ConfigWrapper<Data, TomlFormat> = ConfigWrapper::new(temp_dir.path());
-
-    config1.name = "John Doe".to_string();
-    config1.age = 31;
-    config1.save().unwrap();
-
-    let mut config2: ConfigWrapper<Data, TomlFormat> = ConfigWrapper::new(temp_dir.path());
-
-    assert_eq!(config2.name, "");
-    assert_eq!(config2.age, 0);
-
-    config2.load().unwrap();
-
-    assert_eq!(config2.name, "John Doe");
-    assert_eq!(config2.age, 31);
-}
+test_configwrapper!(json, "json", JsonFormat);
+test_configwrapper!(toml, "toml", TomlFormat);
+test_configwrapper!(yaml, "yaml", YamlFormat);

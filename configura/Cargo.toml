@@ -21,6 +21,7 @@ toml = { workspace = true, optional = true }
 [dev-dependencies]
 divan.workspace = true
 pastey.workspace = true
+serde = { workspace = true, features = ["derive"] }
 
 [features]
 default = []

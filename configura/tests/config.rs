@@ -69,5 +69,6 @@ macro_rules! test_configwrapper {
 }
 
 test_configwrapper!(json, "json", JsonFormat);
+test_configwrapper!(postcard, "postcard", PostcardFormat);
 test_configwrapper!(toml, "toml", TomlFormat);
 test_configwrapper!(yaml, "yaml", YamlFormat);

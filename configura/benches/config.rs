@@ -97,5 +97,6 @@ macro_rules! bench_format {
 }
 
 bench_format!(json, configura::format::JsonFormat);
+bench_format!(postcard, configura::format::PostcardFormat);
 bench_format!(toml, configura::format::TomlFormat);
 bench_format!(yaml, configura::format::YamlFormat);

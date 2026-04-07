@@ -12,6 +12,7 @@ serde = { workspace = true, features = ["derive"] }
 thiserror.workspace = true
 
 # formats
+postcard = { workspace = true, features = ["use-std"], optional = true }
 serde_json = { workspace = true, optional = true }
 serde_norway = { workspace = true, optional = true }
 toml = { workspace = true, optional = true }
@@ -23,12 +24,13 @@ tempfile.workspace = true
 
 [features]
 default = []
-full = ["json", "yaml", "toml"]
+full = ["json", "postcard", "toml", "yaml"]
 
 # formats
 json = ["dep:serde_json"]
-yaml = ["dep:serde_norway"]
+postcard = ["dep:postcard"]
 toml = ["dep:toml"]
+yaml = ["dep:serde_norway"]
 
 [[bench]]
 name = "config"

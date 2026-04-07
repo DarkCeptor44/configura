@@ -3,6 +3,7 @@
 //! Configura supports the following formats out of the box:
 //!
 //! * JSON ([`JsonFormat`])
+//! * Postcard ([`PostcardFormat`])
 //! * TOML ([`TomlFormat`])
 //! * YAML ([`YamlFormat`])
 //!
@@ -45,12 +46,17 @@ mod json;
 #[cfg(feature = "json")]
 pub use crate::format::json::JsonFormat;
 
-#[cfg(feature = "yaml")]
-mod yaml;
-#[cfg(feature = "yaml")]
-pub use crate::format::yaml::YamlFormat;
+#[cfg(feature = "postcard")]
+mod postcard;
+#[cfg(feature = "postcard")]
+pub use crate::format::postcard::PostcardFormat;
 
 #[cfg(feature = "toml")]
 mod toml;
 #[cfg(feature = "toml")]
 pub use crate::format::toml::TomlFormat;
+
+#[cfg(feature = "yaml")]
+mod yaml;
+#[cfg(feature = "yaml")]
+pub use crate::format::yaml::YamlFormat;

@@ -41,3 +41,5 @@ impl PartialEq for Error {
         }
     }
 }
+
+impl Eq for Error {}

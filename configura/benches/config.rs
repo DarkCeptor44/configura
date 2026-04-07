@@ -1,5 +1,6 @@
-use configura::{ConfigData, ConfigWrapper, format::JsonFormat};
+use configura::{ConfigData, ConfigWrapper};
 use divan::{Bencher, black_box};
+use pastey::paste;
 use serde::{Deserialize, Serialize};
 use tempfile::tempdir;
 
@@ -19,68 +20,82 @@ impl ConfigData for Data {
     }
 }
 
-#[divan::bench(name = "config load (no mirror)")]
-fn bench_config_load_no_mirror(b: Bencher) {
-    let temp_dir = tempdir().unwrap();
+macro_rules! bench_format {
+    ($name:ident, $format:ty) => {
+        mod $name {
+            use super::*;
 
-    b.with_inputs(|| {
-        let config: ConfigWrapper<Data, JsonFormat> = ConfigWrapper::new(temp_dir.path());
+            paste! {
+                #[divan::bench(name = "config load (no mirror)")]
+                fn [<bench_config_ $name _load_no_mirror>](b: Bencher) {
+                    let temp_dir = tempdir().unwrap();
 
-        config.save().unwrap();
-        config
-    })
-    .bench_refs(|config| {
-        config.load().unwrap();
-        black_box(config);
-    });
+                    b.with_inputs(|| {
+                        let config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
+
+                        config.save().unwrap();
+                        config
+                    })
+                    .bench_refs(|config| {
+                        config.load().unwrap();
+                        black_box(config);
+                    });
+                }
+
+                #[divan::bench(name = "config save (no mirror)")]
+                fn [<bench_config_ $name _save_no_mirror>](b: Bencher) {
+                    let temp_dir = tempdir().unwrap();
+
+                    b.with_inputs(|| {
+                        let config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
+
+                        config
+                    })
+                    .bench_refs(|config| {
+                        config.save().unwrap();
+                        black_box(config);
+                    });
+                }
+
+                #[divan::bench(name = "config load (mirror)")]
+                fn [<bench_config_ $name _load_mirror>](b: Bencher) {
+                    let temp_dir = tempdir().unwrap();
+                    let temp_dir_mirror = tempdir().unwrap();
+
+                    b.with_inputs(|| {
+                        let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
+
+                        config.set_mirror(temp_dir_mirror.path());
+                        config.save().unwrap();
+                        config
+                    })
+                    .bench_refs(|config| {
+                        config.load().unwrap();
+                        black_box(config);
+                    });
+                }
+
+                #[divan::bench(name = "config save (mirror)")]
+                fn [<bench_config_ $name _save_mirror>](b: Bencher) {
+                    let temp_dir = tempdir().unwrap();
+                    let temp_dir_mirror = tempdir().unwrap();
+
+                    b.with_inputs(|| {
+                        let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path());
+
+                        config.set_mirror(temp_dir_mirror.path());
+                        config
+                    })
+                    .bench_refs(|config| {
+                        config.save().unwrap();
+                        black_box(config);
+                    });
+                }
+            }
+        }
+    };
 }
 
-#[divan::bench(name = "config save (no mirror)")]
-fn bench_config_save_no_mirror(b: Bencher) {
-    let temp_dir = tempdir().unwrap();
-
-    b.with_inputs(|| {
-        let config: ConfigWrapper<Data, JsonFormat> = ConfigWrapper::new(temp_dir.path());
-
-        config
-    })
-    .bench_refs(|config| {
-        config.save().unwrap();
-        black_box(config);
-    });
-}
-
-#[divan::bench(name = "config load (mirror)")]
-fn bench_config_load_mirror(b: Bencher) {
-    let temp_dir = tempdir().unwrap();
-    let temp_dir_mirror = tempdir().unwrap();
-
-    b.with_inputs(|| {
-        let mut config: ConfigWrapper<Data, JsonFormat> = ConfigWrapper::new(temp_dir.path());
-
-        config.set_mirror(temp_dir_mirror.path());
-        config.save().unwrap();
-        config
-    })
-    .bench_refs(|config| {
-        config.load().unwrap();
-        black_box(config);
-    });
-}
-
-#[divan::bench(name = "config save (mirror)")]
-fn bench_config_save_mirror(b: Bencher) {
-    let temp_dir = tempdir().unwrap();
-    let temp_dir_mirror = tempdir().unwrap();
-
-    b.with_inputs(|| {
-        let mut config: ConfigWrapper<Data, JsonFormat> = ConfigWrapper::new(temp_dir.path());
-
-        config.set_mirror(temp_dir_mirror.path());
-        config
-    })
-    .bench_refs(|config| {
-        config.save().unwrap();
-        black_box(config);
-    });
-}
+bench_format!(json, configura::format::JsonFormat);
+bench_format!(toml, configura::format::TomlFormat);
+bench_format!(yaml, configura::format::YamlFormat);

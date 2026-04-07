@@ -8,7 +8,7 @@ rust-version.workspace = true
 
 [dependencies]
 dirs.workspace = true
-serde.workspace = true
+serde = { workspace = true, features = ["derive"] }
 thiserror.workspace = true
 
 # formats
@@ -22,10 +22,12 @@ tempfile = "3.27.0"
 
 [features]
 default = []
-full = ["json"]
+full = ["json", "yaml", "toml"]
 
 # formats
 json = ["dep:serde_json"]
+yaml = ["dep:serde_norway"]
+toml = ["dep:toml"]
 
 [package.metadata.docs.rs]
 all-features = true

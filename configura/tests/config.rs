@@ -28,13 +28,14 @@ macro_rules! test_configwrapper {
                 use configura::format::$format;
 
                 let temp_dir = tempdir().unwrap();
-                let mut config1: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
+                let temp_path = temp_dir.path().to_path_buf();
+                let mut config1: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_path.clone()).unwrap();
 
                 config1.name = "John Doe".to_string();
                 config1.age = 31;
                 config1.save().unwrap();
 
-                let mut config2: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
+                let mut config2: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_path).unwrap();
 
                 assert_eq!(config2.name, "");
                 assert_eq!(config2.age, 0);
@@ -52,8 +53,9 @@ macro_rules! test_configwrapper {
 
                 let temp_dir = tempdir().unwrap();
                 let temp_dir_mirror = tempdir().unwrap();
+                let temp_path = temp_dir.path().to_path_buf();
 
-                let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
+                let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_path).unwrap();
                 config.set_mirror(temp_dir_mirror.path());
                 config.load().unwrap();
 
@@ -85,8 +87,9 @@ macro_rules! test_configwrapper {
 
                 let temp_dir = tempdir().unwrap();
                 let temp_dir_mirror = tempdir().unwrap();
+                let temp_path = temp_dir.path().to_path_buf();
 
-                let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
+                let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_path).unwrap();
                 config.set_self_healing(false);
                 config.set_mirror(temp_dir_mirror.path());
 

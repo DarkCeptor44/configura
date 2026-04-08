@@ -33,9 +33,10 @@ macro_rules! bench_format {
                 #[divan::bench(name = "config load (no mirror)")]
                 fn [<bench_config_ $name _load_no_mirror>](b: Bencher) {
                     let temp_dir = tempdir().unwrap();
+                    let temp_path = temp_dir.path().to_path_buf();
 
                     b.with_inputs(|| {
-                        let config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
+                        let config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_path.clone()).unwrap();
 
                         config.save().unwrap();
                         config
@@ -49,9 +50,10 @@ macro_rules! bench_format {
                 #[divan::bench(name = "config save (no mirror)")]
                 fn [<bench_config_ $name _save_no_mirror>](b: Bencher) {
                     let temp_dir = tempdir().unwrap();
+                    let temp_path = temp_dir.path().to_path_buf();
 
                     b.with_inputs(|| {
-                        let config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
+                        let config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_path.clone()).unwrap();
 
                         config
                     })
@@ -65,9 +67,10 @@ macro_rules! bench_format {
                 fn [<bench_config_ $name _load_mirror>](b: Bencher) {
                     let temp_dir = tempdir().unwrap();
                     let temp_dir_mirror = tempdir().unwrap();
+                    let temp_path = temp_dir.path().to_path_buf();
 
                     b.with_inputs(|| {
-                        let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
+                        let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_path.clone()).unwrap();
 
                         config.set_mirror(temp_dir_mirror.path());
                         config.save().unwrap();
@@ -83,9 +86,10 @@ macro_rules! bench_format {
                 fn [<bench_config_ $name _save_mirror>](b: Bencher) {
                     let temp_dir = tempdir().unwrap();
                     let temp_dir_mirror = tempdir().unwrap();
+                    let temp_path = temp_dir.path().to_path_buf();
 
                     b.with_inputs(|| {
-                        let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_dir.path()).unwrap();
+                        let mut config: ConfigWrapper<Data, $format> = ConfigWrapper::new(temp_path.clone()).unwrap();
 
                         config.set_mirror(temp_dir_mirror.path());
                         config

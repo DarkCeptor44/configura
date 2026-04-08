@@ -74,7 +74,8 @@
 //! }
 //!
 //! let temp_dir = tempdir().unwrap();
-//! let mut config: ConfigWrapper<Data, JsonFormat> = ConfigWrapper::new(temp_dir.path()).unwrap();
+//! let temp_path = temp_dir.path().to_path_buf();
+//! let mut config: ConfigWrapper<Data, JsonFormat> = ConfigWrapper::new(temp_path).unwrap();
 //! config.load().unwrap();
 //!
 //! // config initializes with its default so change something and save it
@@ -142,10 +143,8 @@
 
 mod error;
 pub mod format;
-mod util;
 
 pub use crate::error::Error;
-use crate::util::OptionalPath;
 use dirs::home_dir;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -239,13 +238,11 @@ where
     /// Returns an error if the home directory could not be found
     pub fn new<P>(path: P) -> Result<Self, Error>
     where
-        P: OptionalPath,
+        P: Into<Option<PathBuf>>,
     {
         Ok(Self {
             data: T::default(),
-            path: path
-                .into_optional()
-                .unwrap_or(home_dir().ok_or(Error::NoHomeDir)?),
+            path: path.into().unwrap_or(home_dir().ok_or(Error::NoHomeDir)?),
             filename: format!("{}.{}", T::file_name(), F::EXTENSION),
             mirror: None,
             formatter: F::default(),
